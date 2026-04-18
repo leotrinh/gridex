@@ -23,6 +23,11 @@ struct ConnectionConfig: Codable, Sendable, Hashable, Identifiable {
     // SSH Tunnel
     var sshConfig: SSHTunnelConfig?
 
+    // SAP HANA HDI
+    var hdiContainerName: String?
+    var hdibindings: String?
+    var useHDI: Bool
+
     init(
         id: UUID = UUID(),
         name: String,
@@ -35,7 +40,10 @@ struct ConnectionConfig: Codable, Sendable, Hashable, Identifiable {
         colorTag: ColorTag? = nil,
         group: String? = nil,
         filePath: String? = nil,
-        sshConfig: SSHTunnelConfig? = nil
+        sshConfig: SSHTunnelConfig? = nil,
+        hdiContainerName: String? = nil,
+        hdibindings: String? = nil,
+        useHDI: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -49,11 +57,17 @@ struct ConnectionConfig: Codable, Sendable, Hashable, Identifiable {
         self.group = group
         self.filePath = filePath
         self.sshConfig = sshConfig
+        self.hdiContainerName = hdiContainerName
+        self.hdibindings = hdibindings
+        self.useHDI = useHDI
     }
 
     var displayHost: String {
         if databaseType == .sqlite {
             return filePath ?? "Unknown"
+        }
+        if databaseType == .hana, let container = hdiContainerName, useHDI {
+            return "HDI: \(container)"
         }
         return "\(host ?? "localhost"):\(port ?? databaseType.defaultPort)"
     }

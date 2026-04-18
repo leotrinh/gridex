@@ -40,6 +40,13 @@ struct ConnectionFormView: View {
     @State private var sshAuthMethod: SSHAuthMethod = .password
     @State private var sshKeyPath: String = ""
 
+    // HANA HDI
+    @State private var hdiEnabled: Bool = false
+    @State private var hdiContainerName: String = ""
+    @State private var hdiBindingsJSON: String = ""
+    @State private var hdiJSONError: String?
+    @State private var hdiBindings: HDIBindings?
+
     // Password storage
     @State private var storeInKeychain: Bool = true
 
@@ -290,6 +297,58 @@ struct ConnectionFormView: View {
                             }
                         }
                     }
+
+                    // HANA HDI section
+                    if databaseType == .hana {
+                        Divider()
+                            .padding(.vertical, 2)
+
+                        // HDI Container toggle
+                        TPRow(label: "Use HDI", labelWidth: labelWidth) {
+                            Toggle("Connect via HDI Container", isOn: $hdiEnabled)
+                                .toggleStyle(.checkbox)
+                                .font(.system(size: 12))
+                        }
+
+                        if hdiEnabled {
+                            // HDI Container Name
+                            TPRow(label: "Container", labelWidth: labelWidth) {
+                                TPTextField(placeholder: "my-hdi-container", text: $hdiContainerName)
+                            }
+
+                            // HDI Bindings JSON
+                            TPRow(label: "Bindings JSON", labelWidth: labelWidth) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack(spacing: 8) {
+                                        Button("Import JSON") { importHDIJSON() }
+                                            .disabled(isEditing) // Only for new connections
+                                        Button("Validate") { validateHDIJSON() }
+                                            .disabled(hdiBindingsJSON.isEmpty)
+                                        Button("Clear") {
+                                            hdiBindingsJSON = ""
+                                            hdiBindings = nil
+                                            hdiJSONError = nil
+                                        }
+                                    }
+                                    TextEditor(text: $hdiBindingsJSON)
+                                        .font(.system(size: 11, design: .monospaced))
+                                        .frame(height: 80)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 4)
+                                                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                        )
+                                    if let error = hdiJSONError {
+                                        Text(error)
+                                            .font(.system(size: 10))
+                                            .foregroundStyle(.red)
+                                    }
+                                    if let bindings = hdiBindings {
+                                        HDIBindingsPreview(bindings: bindings)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 24)
@@ -384,6 +443,16 @@ struct ConnectionFormView: View {
             sshAuthMethod = ssh.authMethod
             sshKeyPath = ssh.keyPath ?? ""
         }
+
+        // HANA HDI fields
+        if databaseType == .hana {
+            hdiEnabled = config.useHDI
+            hdiContainerName = config.hdiContainerName ?? ""
+            hdiBindingsJSON = config.hdibindings ?? ""
+            if !hdiBindingsJSON.isEmpty {
+                hdiBindings = try? JSONDecoder().decode(HDIBindings.self, from: Data(hdiBindingsJSON.utf8))
+            }
+        }
     }
 
     // MARK: - Validation
@@ -436,7 +505,10 @@ struct ConnectionFormView: View {
             colorTag: colorTag,
             group: existingConfig?.group,
             filePath: databaseType == .sqlite ? sqliteFilePath : nil,
-            sshConfig: sshConfig
+            sshConfig: sshConfig,
+            hdiContainerName: databaseType == .hana ? (hdiContainerName.isEmpty ? nil : hdiContainerName) : nil,
+            hdibindings: databaseType == .hana ? (hdiBindingsJSON.isEmpty ? nil : hdiBindingsJSON) : nil,
+            useHDI: databaseType == .hana ? hdiEnabled : false
         )
     }
 
@@ -565,6 +637,62 @@ struct ConnectionFormView: View {
         panel.prompt = "Select"
         if panel.runModal() == .OK, let url = panel.url {
             sshKeyPath = url.path
+        }
+    }
+
+    // MARK: - HANA HDI JSON
+
+    private func importHDIJSON() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsOtherFileTypes = true
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.message = "Select HDI Bindings JSON file"
+        panel.prompt = "Open"
+        if panel.runModal() == .OK, let url = panel.url {
+            do {
+                let data = try Data(contentsOf: url)
+                hdiBindingsJSON = String(data: data, encoding: .utf8) ?? ""
+                validateAndParseHDIJSON()
+            } catch {
+                hdiJSONError = "Failed to read file: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func validateHDIJSON() {
+        validateAndParseHDIJSON()
+    }
+
+    private func validateAndParseHDIJSON() {
+        hdiJSONError = nil
+        hdiBindings = nil
+
+        guard !hdiBindingsJSON.isEmpty else { return }
+
+        do {
+            let data = Data(hdiBindingsJSON.utf8)
+            hdiBindings = try JSONDecoder().decode(HDIBindings.self, from: data)
+        } catch let decodingError as DecodingError {
+            hdiJSONError = formatDecodingError(decodingError)
+        } catch {
+            hdiJSONError = "Invalid JSON: \(error.localizedDescription)"
+        }
+    }
+
+    private func formatDecodingError(_ error: DecodingError) -> String {
+        switch error {
+        case .keyNotFound(let key, let context):
+            return "Missing key '\(key.stringValue)' at \(context.codingPath.map { $0.stringValue }.joined(separator: "."))"
+        case .typeMismatch(let type, let context):
+            return "Type mismatch: expected \(type) at \(context.codingPath.map { $0.stringValue }.joined(separator: "."))"
+        case .valueNotFound(let type, let context):
+            return "Value of type \(type) not found at \(context.codingPath.map { $0.stringValue }.joined(separator: "."))"
+        case .dataCorrupted(let context):
+            return "Data corrupted at \(context.codingPath.map { $0.stringValue }.joined(separator: ".")): \(context.debugDescription)"
+        @unknown default:
+            return "Unknown decoding error"
         }
     }
 }

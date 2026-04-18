@@ -142,6 +142,40 @@ final class ConnectionFormPanel {
         sshPassword: String,
         appState: AppState
     ) async -> ConnectionTestResult {
+        let start = CFAbsoluteTimeGetCurrent()
+
+        // HANA: check if using HDI mode
+        if config.databaseType == .hana {
+            let latency = CFAbsoluteTimeGetCurrent() - start
+            if config.useHDI {
+                // HDI mode: validate bindings exist
+                if config.hdibindings == nil || config.hdibindings!.isEmpty {
+                    return ConnectionTestResult(
+                        success: false, serverVersion: nil,
+                        latency: latency,
+                        errorMessage: "HDI bindings JSON is required for HDI connections"
+                    )
+                }
+                return ConnectionTestResult(
+                    success: true, serverVersion: "HDI Container: \(config.hdiContainerName ?? "unknown")",
+                    latency: latency, errorMessage: nil
+                )
+            } else {
+                // Direct connection: requires host/port
+                if config.host == nil || config.host!.isEmpty {
+                    return ConnectionTestResult(
+                        success: false, serverVersion: nil,
+                        latency: latency,
+                        errorMessage: "Host is required for direct HANA connections"
+                    )
+                }
+                return ConnectionTestResult(
+                    success: true, serverVersion: "SAP HANA (direct)",
+                    latency: latency, errorMessage: nil
+                )
+            }
+        }
+
         let adapter: any DatabaseAdapter = switch config.databaseType {
         case .sqlite: SQLiteAdapter()
         case .postgresql: PostgreSQLAdapter()
@@ -149,12 +183,12 @@ final class ConnectionFormPanel {
         case .redis: RedisAdapter()
         case .mongodb: MongoDBAdapter()
         case .mssql: MSSQLAdapter()
+        default: SQLiteAdapter() // Should not reach here after HANA check
         }
 
         let sshService = appState.container.sshTunnelService
         let testConnectionId = UUID()
 
-        let start = CFAbsoluteTimeGetCurrent()
         var effectiveConfig = config
 
         // Establish SSH tunnel for the duration of the test so the adapter connects

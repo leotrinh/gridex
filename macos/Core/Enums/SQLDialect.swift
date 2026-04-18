@@ -10,10 +10,11 @@ enum SQLDialect: Sendable {
     case redis
     case mongodb
     case mssql
+    case hana
 
     func quoteIdentifier(_ identifier: String) -> String {
         switch self {
-        case .postgresql, .sqlite:
+        case .postgresql, .sqlite, .hana:
             return "\"\(identifier.replacingOccurrences(of: "\"", with: "\"\""))\""
         case .mysql:
             return "`\(identifier.replacingOccurrences(of: "`", with: "``"))`"
@@ -38,7 +39,7 @@ enum SQLDialect: Sendable {
             return { "$\($0)" }
         case .mssql:
             return { "@p\($0)" }
-        case .mysql, .sqlite, .redis, .mongodb:
+        case .mysql, .sqlite, .hana, .redis, .mongodb:
             return { _ in "?" }
         }
     }

@@ -48,6 +48,7 @@ let package = Package(
             resources: [
                 .copy("Resources/Gridex.entitlements"),
                 .process("Resources/Assets.xcassets"),
+                .copy("../scripts/hana_bridge.py"),
             ],
             linkerSettings: [
                 .linkedLibrary("sqlite3"),
