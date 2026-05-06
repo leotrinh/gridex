@@ -47,6 +47,10 @@ struct ConnectionFormView: View {
     @State private var hdiJSONError: String?
     @State private var hdiBindings: HDIBindings?
 
+    // HANA 2-column JSON import
+    @State private var hanaFilePath: String = ""
+    @State private var hanaParsedConnection: HANAParsedConnection?
+
     // Password storage
     @State private var storeInKeychain: Bool = true
 
@@ -303,51 +307,14 @@ struct ConnectionFormView: View {
                         Divider()
                             .padding(.vertical, 2)
 
-                        // HDI Container toggle
-                        TPRow(label: "Use HDI", labelWidth: labelWidth) {
-                            Toggle("Connect via HDI Container", isOn: $hdiEnabled)
-                                .toggleStyle(.checkbox)
-                                .font(.system(size: 12))
-                        }
-
-                        if hdiEnabled {
-                            // HDI Container Name
-                            TPRow(label: "Container", labelWidth: labelWidth) {
-                                TPTextField(placeholder: "my-hdi-container", text: $hdiContainerName)
-                            }
-
-                            // HDI Bindings JSON
-                            TPRow(label: "Bindings JSON", labelWidth: labelWidth) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack(spacing: 8) {
-                                        Button("Import JSON") { importHDIJSON() }
-                                            .disabled(isEditing) // Only for new connections
-                                        Button("Validate") { validateHDIJSON() }
-                                            .disabled(hdiBindingsJSON.isEmpty)
-                                        Button("Clear") {
-                                            hdiBindingsJSON = ""
-                                            hdiBindings = nil
-                                            hdiJSONError = nil
-                                        }
-                                    }
-                                    TextEditor(text: $hdiBindingsJSON)
-                                        .font(.system(size: 11, design: .monospaced))
-                                        .frame(height: 80)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 4)
-                                                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                        )
-                                    if let error = hdiJSONError {
-                                        Text(error)
-                                            .font(.system(size: 10))
-                                            .foregroundStyle(.red)
-                                    }
-                                    if let bindings = hdiBindings {
-                                        HDIBindingsPreview(bindings: bindings)
-                                    }
-                                }
-                            }
-                        }
+                        // 2-column JSON import section (SAP HANA DB Explorer style)
+                        HANAConnectSection(
+                            jsonContent: $hdiBindingsJSON,
+                            filePath: $hanaFilePath,
+                            parsedConnection: $hanaParsedConnection,
+                            jsonError: $hdiJSONError,
+                            isEditing: $hdiEnabled
+                        )
                     }
                 }
             }
@@ -461,6 +428,13 @@ struct ConnectionFormView: View {
         if databaseType == .sqlite {
             return !sqliteFilePath.isEmpty
         }
+        if databaseType == .hana {
+            // Valid if using HANA section with parsed connection or manual fields
+            if let parsed = hanaParsedConnection, !parsed.isEmpty {
+                return !parsed.host.isEmpty && !parsed.user.isEmpty
+            }
+            return !host.isEmpty
+        }
         return !host.isEmpty
     }
 
@@ -493,14 +467,17 @@ struct ConnectionFormView: View {
             return host
         }()
 
+        // HANA: use parsed connection from JSON import section if available
+        let (hanaHost, hanaPort, hanaUser, hanaDatabase) = resolvedHANACredentials()
+
         return ConnectionConfig(
             id: existingConfig?.id ?? UUID(),
             name: name.isEmpty ? (isFileDB ? "SQLite" : host) : name,
             databaseType: databaseType,
-            host: effectiveHost,
-            port: isFileDB ? nil : (Int(port) ?? databaseType.defaultPort),
-            database: isFileDB ? nil : (database.isEmpty ? nil : database),
-            username: (isFileDB || databaseType == .redis) ? nil : username,
+            host: databaseType == .hana ? hanaHost : effectiveHost,
+            port: isFileDB ? nil : (databaseType == .hana ? hanaPort : (Int(port) ?? databaseType.defaultPort)),
+            database: isFileDB ? nil : (databaseType == .hana ? hanaDatabase : (database.isEmpty ? nil : database)),
+            username: (isFileDB || databaseType == .redis) ? nil : (databaseType == .hana ? hanaUser : username),
             sslEnabled: isFileDB ? false : sslEnabled,
             colorTag: colorTag,
             group: existingConfig?.group,
@@ -510,6 +487,19 @@ struct ConnectionFormView: View {
             hdibindings: databaseType == .hana ? (hdiBindingsJSON.isEmpty ? nil : hdiBindingsJSON) : nil,
             useHDI: databaseType == .hana ? hdiEnabled : false
         )
+    }
+
+    /// Resolve HANA credentials from parsed JSON or manual form fields.
+    private func resolvedHANACredentials() -> (host: String, port: Int, user: String, database: String) {
+        if let parsed = hanaParsedConnection, !parsed.isEmpty {
+            return (
+                host: parsed.host,
+                port: Int(parsed.port) ?? 30013,
+                user: parsed.user,
+                database: parsed.database
+            )
+        }
+        return (host: host, port: Int(port) ?? databaseType.defaultPort, user: username, database: database)
     }
 
     private func connectAction() {

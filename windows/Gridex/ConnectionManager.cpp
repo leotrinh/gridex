@@ -6,6 +6,7 @@
 #include "Models/RedisAdapter.h"
 #include "Models/MongoDBAdapter.h"
 #include "Models/MSSQLAdapter.h"
+#include "Models/HANAAdapter.h"
 
 namespace DBModels
 {
@@ -108,6 +109,8 @@ namespace DBModels
             return std::make_shared<MongoDBAdapter>();
         case DatabaseType::MSSQLServer:
             return std::make_shared<MSSQLAdapter>();
+        case DatabaseType::HANA:
+            return std::make_shared<HANAAdapter>();
         default:
             throw DatabaseError(DatabaseError::Code::ConnectionFailed,
                 "Unsupported database type");

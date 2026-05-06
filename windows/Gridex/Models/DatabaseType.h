@@ -12,7 +12,8 @@ namespace DBModels
         SQLite,
         Redis,
         MongoDB,
-        MSSQLServer
+        MSSQLServer,
+        HANA
     };
 
     inline std::wstring DatabaseTypeDisplayName(DatabaseType type)
@@ -25,6 +26,7 @@ namespace DBModels
         case DatabaseType::Redis:      return L"Redis";
         case DatabaseType::MongoDB:      return L"MongoDB";
         case DatabaseType::MSSQLServer:  return L"SQL Server";
+        case DatabaseType::HANA:          return L"SAP HANA";
         default:                         return L"Unknown";
         }
     }
@@ -38,6 +40,7 @@ namespace DBModels
         case DatabaseType::Redis:      return 6379;
         case DatabaseType::MongoDB:      return 27017;
         case DatabaseType::MSSQLServer:  return 1433;
+        case DatabaseType::HANA:          return 30013;
         default:                         return 0;
         }
     }
@@ -90,6 +93,14 @@ namespace DBModels
                 L"uniqueidentifier", L"varbinary", L"varchar(255)",
                 L"varchar(MAX)", L"xml"
             };
+        case DatabaseType::HANA:
+            return {
+                L"bigint", L"smallint", L"tinyint", L"tinyint", L"decimal",
+                L"float", L"double", L"real", L"boolean", L"date",
+                L"time", L"timestamp", L"seconddate", L"varchar", L"nvarchar",
+                L"blob", L"clob", L"text", L"binary", L"varbinary",
+                L"integer", L"bigint", L"smalldata"
+            };
         default:
             return { L"text", L"integer", L"boolean" };
         }
@@ -106,6 +117,7 @@ namespace DBModels
         case DatabaseType::Redis:      return L"\xE8D7";  // Permissions/Key
         case DatabaseType::MongoDB:      return L"\xE943";  // Globe/Document DB
         case DatabaseType::MSSQLServer:  return L"\xE968";  // Database
+        case DatabaseType::HANA:          return L"\xE774";  // Database
         default:                         return L"\xE774";
         }
     }

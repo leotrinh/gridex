@@ -22,6 +22,8 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!-- Row 0: Name + Group -->
@@ -80,15 +82,33 @@
                     </ComboBox>
                 </Grid>
 
-                <!-- Row 2a: MongoDB URI (shown only for MongoDB) -->
-                <TextBlock x:Name="UriLabel" Grid.Row="2" Grid.Column="0"
+                <!-- Row 2: HANA Input Mode (shown only for HANA) -->
+                <TextBlock x:Name="HanaInputModeLabel" Grid.Row="2" Grid.Column="0"
+                           Text="Input mode"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           Margin="0,0,16,0"
+                           Visibility="Collapsed"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <ComboBox x:Name="HanaInputModeCombo" Grid.Row="2" Grid.Column="1"
+                          MinWidth="160"
+                          SelectedIndex="0"
+                          SelectionChanged="HanaInputMode_Changed"
+                          Visibility="Collapsed"
+                          Margin="0,0,0,12">
+                    <ComboBoxItem Content="Manual" />
+                    <ComboBoxItem Content="Apply from JSON" />
+                </ComboBox>
+
+                <!-- Row 3: MongoDB URI (shown only for MongoDB) -->
+                <TextBlock x:Name="UriLabel" Grid.Row="3" Grid.Column="0"
                            Text="URI"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
                            Margin="0,0,16,0"
                            Visibility="Collapsed"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6"
+                <StackPanel Grid.Row="3" Grid.Column="1" Spacing="6"
                             Visibility="Collapsed" x:Name="MongoUriSection"
                             Margin="0,0,0,12">
                     <TextBox x:Name="UriInput"
@@ -98,13 +118,13 @@
                 </StackPanel>
 
                 <!-- Row 3: Host/Socket + Port -->
-                <TextBlock x:Name="HostLabel" Grid.Row="3" Grid.Column="0"
+                <TextBlock x:Name="HostLabel" Grid.Row="4" Grid.Column="0"
                            Text="Host/Socket"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
                            Margin="0,0,16,0"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Grid x:Name="HostRow" Grid.Row="3" Grid.Column="1" Margin="0,0,0,12">
+                <Grid x:Name="HostRow" Grid.Row="4" Grid.Column="1" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -124,13 +144,13 @@
                 </Grid>
 
                 <!-- Row 4: User + Other Options -->
-                <TextBlock x:Name="UserLabel" Grid.Row="4" Grid.Column="0"
+                <TextBlock x:Name="UserLabel" Grid.Row="5" Grid.Column="0"
                            Text="User"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
                            Margin="0,0,16,0"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Grid x:Name="UserRow" Grid.Row="4" Grid.Column="1" Margin="0,0,0,12">
+                <Grid x:Name="UserRow" Grid.Row="5" Grid.Column="1" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -143,13 +163,13 @@
                 </Grid>
 
                 <!-- Row 5: Password + Store in keychain -->
-                <TextBlock x:Name="PasswordLabel" Grid.Row="5" Grid.Column="0"
+                <TextBlock x:Name="PasswordLabel" Grid.Row="6" Grid.Column="0"
                            Text="Password"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
                            Margin="0,0,16,0"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Grid x:Name="PasswordRow" Grid.Row="5" Grid.Column="1" Margin="0,0,0,12">
+                <Grid x:Name="PasswordRow" Grid.Row="6" Grid.Column="1" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -166,13 +186,13 @@
                 </Grid>
 
                 <!-- Row 6: Database + SSL mode -->
-                <TextBlock Grid.Row="6" Grid.Column="0"
+                <TextBlock Grid.Row="7" Grid.Column="0"
                            Text="Database"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
                            Margin="0,0,16,0"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Grid Grid.Row="6" Grid.Column="1" Margin="0,0,0,12">
+                <Grid Grid.Row="7" Grid.Column="1" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -196,13 +216,13 @@
                 </Grid>
 
                 <!-- Row 7: SSL Keys -->
-                <TextBlock x:Name="SslKeysLabel" Grid.Row="7" Grid.Column="0"
+                <TextBlock x:Name="SslKeysLabel" Grid.Row="8" Grid.Column="0"
                            Text="SSL keys"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
                            Margin="0,0,16,0"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <StackPanel x:Name="SslKeysRow" Grid.Row="7" Grid.Column="1"
+                <StackPanel x:Name="SslKeysRow" Grid.Row="8" Grid.Column="1"
                             Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
                     <Button Content="Key..." MinWidth="80" />
                     <Button Content="Cert..." MinWidth="80" />
@@ -213,14 +233,14 @@
                 </StackPanel>
 
                 <!-- Row 8: SQLite File Path (shown only for SQLite) -->
-                <TextBlock x:Name="FileLabel" Grid.Row="8" Grid.Column="0"
+                <TextBlock x:Name="FileLabel" Grid.Row="9" Grid.Column="0"
                            Text="Database File"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
                            Margin="0,0,16,0"
                            Visibility="Collapsed"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Grid x:Name="SqliteFileSection" Grid.Row="8" Grid.Column="1"
+                <Grid x:Name="SqliteFileSection" Grid.Row="9" Grid.Column="1"
                       Visibility="Collapsed" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -233,8 +253,125 @@
                             Click="BrowseFile_Click" />
                 </Grid>
 
-                <!-- Row 9: SSH Section (collapsed by default) -->
-                <StackPanel x:Name="SshSection" Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2"
+                <!-- Row 10: HANA HDI JSON Section (shown only for HANA) - SAP HANA 2-column style -->
+                <StackPanel x:Name="HanaHdiSection" Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2"
+                            Visibility="Collapsed"
+                            Margin="0,4,0,0"
+                            Padding="16"
+                            CornerRadius="8"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Left Column: JSON Content -->
+                        <StackPanel Grid.Column="0" Grid.Row="0" Grid.RowSpan="3">
+                            <TextBlock Text="Content:"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,8"
+                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                            <TextBox x:Name="HdiJsonInput"
+                                     PlaceholderText="Paste VCAP_SERVICES JSON or Gridex HDI JSON here..."
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     FontFamily="Consolas"
+                                     FontSize="11"
+                                     MinHeight="140"
+                                     MaxHeight="180" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                                <Button x:Name="HdiImportButton" Content="Load from file" Click="HdiImportFile_Click" MinWidth="100" />
+                                <Button x:Name="HdiValidateButton" Content="Load content" Click="HdiValidate_Click" MinWidth="100"
+                                        Style="{StaticResource AccentButtonStyle}" />
+                                <Button x:Name="HdiClearButton" Content="Clear" Click="HdiClear_Click" MinWidth="60" />
+                            </StackPanel>
+                            <TextBlock x:Name="HdiErrorText"
+                                       Foreground="Red"
+                                       FontSize="11"
+                                       Margin="0,8,0,0"
+                                       Visibility="Collapsed"
+                                       TextWrapping="Wrap" />
+                            <CheckBox x:Name="HdiEncryptCheck" Content="Encrypt connection" Margin="0,8,0,0" IsChecked="False" />
+                        </StackPanel>
+
+                        <!-- Right Column: Connection Fields (auto-filled from JSON) -->
+                        <StackPanel Grid.Column="2" Grid.Row="0" Grid.RowSpan="2">
+                            <TextBlock Text="Connection Details"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,8"
+                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="8" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="8" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="8" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Host"
+                                           VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBox x:Name="HdiHostInput" Grid.Row="0" Grid.Column="1"
+                                         PlaceholderText="auto-filled from JSON" IsReadOnly="True"
+                                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Port"
+                                           VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <NumberBox x:Name="HdiPortInput" Grid.Row="2" Grid.Column="1"
+                                           Value="30013" SpinButtonPlacementMode="Compact"
+                                           Minimum="1" Maximum="65535" />
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="User"
+                                           VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBox x:Name="HdiUserInput" Grid.Row="4" Grid.Column="1"
+                                         PlaceholderText="auto-filled from JSON" IsReadOnly="True"
+                                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+
+                                <TextBlock Grid.Row="6" Grid.Column="0" Text="Current DB"
+                                           VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBox x:Name="HdiDatabaseInput" Grid.Row="6" Grid.Column="1"
+                                         PlaceholderText="HDI container" />
+                            </Grid>
+                            <Button Content="Change..." Margin="80,0,0,0" HorizontalAlignment="Left" Click="HdiChangeFields_Click" />
+                        </StackPanel>
+
+                        <!-- Preview Panel (bottom right) -->
+                        <Border Grid.Column="2" Grid.Row="2"
+                                x:Name="HdiPreviewBorder"
+                                Visibility="Collapsed"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                CornerRadius="4"
+                                Padding="10"
+                                Margin="0,8,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="HdiPreviewHost" FontSize="11" FontFamily="Consolas" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock x:Name="HdiPreviewPort" FontSize="11" FontFamily="Consolas" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                                <TextBlock x:Name="HdiPreviewUser" FontSize="11" FontFamily="Consolas" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                                <TextBlock x:Name="HdiPreviewContainer" FontSize="11" FontFamily="Consolas" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Row 10: SSH Section (collapsed by default) -->
+                <StackPanel x:Name="SshSection" Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="2"
                             Visibility="Collapsed"
                             Margin="0,4,0,0"
                             Padding="16"

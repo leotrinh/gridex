@@ -160,6 +160,11 @@
     <ClInclude Include="Models\RedisAdapter.h" />
     <ClInclude Include="Models\MongoDBAdapter.h" />
     <ClInclude Include="Models\MSSQLAdapter.h" />
+    <ClInclude Include="Models\HANAAdapter.h" />
+    <ClInclude Include="Services\Python\PythonSubprocessBridge.h" />
+    <ClInclude Include="Services\Python\VCAPParser.h" />
+    <ClInclude Include="Services\Python\HDIParser.h" />
+    <ClInclude Include="Services\Python\HDIContainerManager.h" />
     <ClInclude Include="Models\SSHTunnelService.h" />
     <ClInclude Include="Models\ChangeTracker.h" />
     <ClInclude Include="Models\CredentialManager.h" />
@@ -367,6 +372,21 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MSSQLAdapter.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Models\HANAAdapter.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Services\Python\PythonSubprocessBridge.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Services\Python\VCAPParser.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Services\Python\HDIParser.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Services\Python\HDIContainerManager.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SSHTunnelService.cpp">

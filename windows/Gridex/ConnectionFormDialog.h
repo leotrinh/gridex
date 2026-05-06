@@ -2,6 +2,7 @@
 
 #include "ConnectionFormDialog.g.h"
 #include "Models/ConnectionConfig.h"
+#include "Services/Python/VCAPParser.h"
 #include <functional>
 
 namespace winrt::Gridex::implementation
@@ -36,6 +37,21 @@ namespace winrt::Gridex::implementation
         void ConnectButton_Click(
             winrt::Windows::Foundation::IInspectable const& sender,
             winrt::Microsoft::UI::Xaml::RoutedEventArgs const& e);
+        winrt::fire_and_forget HdiImportFile_Click(
+            winrt::Windows::Foundation::IInspectable const& sender,
+            winrt::Microsoft::UI::Xaml::RoutedEventArgs const& e);
+        void HdiValidate_Click(
+            winrt::Windows::Foundation::IInspectable const& sender,
+            winrt::Microsoft::UI::Xaml::RoutedEventArgs const& e);
+        void HdiClear_Click(
+            winrt::Windows::Foundation::IInspectable const& sender,
+            winrt::Microsoft::UI::Xaml::RoutedEventArgs const& e);
+        void HdiChangeFields_Click(
+            winrt::Windows::Foundation::IInspectable const& sender,
+            winrt::Microsoft::UI::Xaml::RoutedEventArgs const& e);
+        void HanaInputMode_Changed(
+            winrt::Windows::Foundation::IInspectable const& sender,
+            winrt::Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const& e);
 
         std::function<void()> OnSave;
         std::function<void()> OnTest;
@@ -44,9 +60,11 @@ namespace winrt::Gridex::implementation
     private:
         DBModels::DatabaseType dbType_ = DBModels::DatabaseType::PostgreSQL;
         std::optional<DBModels::ColorTag> selectedColor_;
+        std::optional<::Gridex::HanaConnectionInfo> parsedHdiInfo_;
         void BuildColorTagPicker();
         void UpdateFieldVisibility();
         void PopulateGroupCombo();
+        void UpdateHanaHdiVisibility();
     };
 }
 
